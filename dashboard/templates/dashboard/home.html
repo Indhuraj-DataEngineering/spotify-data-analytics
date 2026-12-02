@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spotify Data Analytics</title>
+    <link rel="stylesheet" href="{% static 'dashboard/style.css' %}">
+</head>
+<body>
+    <main class="dashboard">
+        <header class="page-header">
+            <p class="eyebrow">MUSIC INSIGHTS</p>
+            <h1>Spotify Data Analytics</h1>
+            <p class="subtitle">Explore the sounds, artists, and genres in your Spotify dataset.</p>
+        </header>
+
+        <section class="summary-grid" aria-label="Dataset summary">
+            {% for metric in metrics %}
+                <article class="summary-card">
+                    <h2>{{ metric.label }}</h2>
+                    <p class="metric-value">{{ metric.value }}</p>
+                    <p class="metric-detail">{{ metric.detail }}</p>
+                </article>
+            {% endfor %}
+        </section>
+
+        <section class="tracks-card" aria-labelledby="tracks-heading">
+            <div class="tracks-header">
+                <div>
+                    <h2 id="tracks-heading">Most popular tracks</h2>
+                    <p class="chart-description">Top tracks by popularity score.</p>
+                </div>
+                <form class="genre-filter" method="get">
+                    <label for="genre">Filter by genre</label>
+                    <select id="genre" name="genre">
+                        <option value="" {% if not selected_genre %}selected{% endif %}>All genres</option>
+                        {% for genre in genres %}
+                            <option value="{{ genre }}" {% if genre == selected_genre %}selected{% endif %}>{{ genre }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit">Apply</button>
+                </form>
+            </div>
+            {% if filter_error %}
+                <p class="filter-message" role="status">{{ filter_error }}</p>
+            {% endif %}
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Track</th>
+                            <th scope="col">Artist</th>
+                            <th scope="col">Genre</th>
+                            <th scope="col">Popularity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for track in filtered_tracks %}
+                            <tr>
+                                <td>{{ track.name }}</td>
+                                <td>{{ track.artist }}</td>
+                                <td>{{ track.genre }}</td>
+                                <td><span class="popularity-score">{{ track.popularity|floatformat:0 }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td class="empty-state" colspan="4">No tracks available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="charts-grid" aria-label="Top artists and genres">
+            <article class="chart-card">
+                <h2>Most represented genres</h2>
+                <p class="chart-description">Genres with the most tracks in the dataset.</p>
+                <ol class="chart-list">
+                    {% for genre in top_genres %}
+                        <li class="chart-row">
+                            <div class="chart-label">
+                                <span>{{ genre.name }}</span>
+                                <span>{{ genre.count|floatformat:0 }}</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar" style="width: {{ genre.width }}%"></div>
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="empty-state">No genre data available.</li>
+                    {% endfor %}
+                </ol>
+            </article>
+
+            <article class="chart-card">
+                <h2>Artists with the most tracks</h2>
+                <p class="chart-description">Artists appearing most often in the dataset.</p>
+                <ol class="chart-list">
+                    {% for artist in top_artists %}
+                        <li class="chart-row">
+                            <div class="chart-label">
+                                <span>{{ artist.name }}</span>
+                                <span>{{ artist.count|floatformat:0 }}</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar" style="width: {{ artist.width }}%"></div>
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="empty-state">No artist data available.</li>
+                    {% endfor %}
+                </ol>
+            </article>
+        </section>
+    </main>
+</body>
+</html>
