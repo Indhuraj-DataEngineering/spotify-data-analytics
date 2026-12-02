@@ -74,15 +74,17 @@
         <section class="charts-grid" aria-label="Top artists and genres">
             <article class="chart-card">
                 <h2>Most represented genres</h2>
-                <p class="chart-description">Genres with the most tracks in the dataset.</p>
-                <ol class="chart-list">
+                <p class="chart-description">
+                    {% if selected_genre %}Track rows in the selected genre.{% else %}Top genres by track rows.{% endif %}
+                </p>
+                <ol class="chart-list" aria-label="Top genres by track row count">
                     {% for genre in top_genres %}
                         <li class="chart-row">
                             <div class="chart-label">
                                 <span>{{ genre.name }}</span>
                                 <span>{{ genre.count|floatformat:0 }}</span>
                             </div>
-                            <div class="bar-track">
+                            <div class="bar-track" aria-hidden="true">
                                 <div class="bar" style="width: {{ genre.width }}%"></div>
                             </div>
                         </li>
@@ -94,15 +96,17 @@
 
             <article class="chart-card">
                 <h2>Artists with the most tracks</h2>
-                <p class="chart-description">Artists appearing most often in the dataset.</p>
-                <ol class="chart-list">
+                <p class="chart-description">
+                    {% if selected_genre %}Artists in {{ selected_genre }} ranked by track rows.{% else %}Individual artists ranked by track rows.{% endif %}
+                </p>
+                <ol class="chart-list" aria-label="Top artists by track row count">
                     {% for artist in top_artists %}
                         <li class="chart-row">
                             <div class="chart-label">
                                 <span>{{ artist.name }}</span>
                                 <span>{{ artist.count|floatformat:0 }}</span>
                             </div>
-                            <div class="bar-track">
+                            <div class="bar-track" aria-hidden="true">
                                 <div class="bar" style="width: {{ artist.width }}%"></div>
                             </div>
                         </li>
@@ -111,6 +115,34 @@
                     {% endfor %}
                 </ol>
             </article>
+        </section>
+
+        <section class="dataset-checks" aria-labelledby="dataset-checks-heading">
+            <div class="dataset-checks-header">
+                <h2 id="dataset-checks-heading">Dataset checks</h2>
+                <p class="chart-description">These checks use the full CSV, even when a genre filter is selected.</p>
+            </div>
+            <div class="data-check-grid">
+                <article class="data-check-card">
+                    <h3>Genre count pattern</h3>
+                    <p>
+                        {{ data_quality.genres_at_common_size }} of {{ data_quality.genre_count }} genres contain
+                        {{ data_quality.common_genre_size|floatformat:0 }} rows. Counts range from
+                        {{ data_quality.min_genre_size|floatformat:0 }} to
+                        {{ data_quality.max_genre_size|floatformat:0 }} rows. This suggests a balanced sample,
+                        but the CSV does not document how it was collected.
+                    </p>
+                </article>
+                <article class="data-check-card">
+                    <h3>Track ID overlap</h3>
+                    <p>
+                        {{ data_quality.cross_genre_track_ids|floatformat:0 }} of
+                        {{ data_quality.unique_track_ids|floatformat:0 }} unique track IDs appear in multiple genres.
+                        This is cross-genre overlap, not necessarily an accidental duplicate. There are also
+                        {{ data_quality.repeated_track_genre_rows|floatformat:0 }} repeated track ID-and-genre rows.
+                    </p>
+                </article>
+            </div>
         </section>
     </main>
 </body>

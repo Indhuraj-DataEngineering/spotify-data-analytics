@@ -67,7 +67,7 @@ body {
 
 .summary-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -234,6 +234,50 @@ tbody tr:hover {
     gap: 16px;
 }
 
+.dataset-checks {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.dataset-checks-header {
+    margin-bottom: 20px;
+}
+
+.dataset-checks-header h2 {
+    margin-bottom: 6px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.data-check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.data-check-card {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-soft);
+}
+
+.data-check-card h3 {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.data-check-card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
 .chart-card {
     padding: 24px;
 }
@@ -299,6 +343,7 @@ tbody tr:hover {
     }
 
     .summary-grid,
+    .data-check-grid,
     .charts-grid {
         grid-template-columns: 1fr;
     }

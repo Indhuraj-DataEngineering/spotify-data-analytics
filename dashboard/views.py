@@ -15,15 +15,26 @@ def _load_dashboard_data(dataset_path, modified_at):
     genre_counts = Counter()
     top_tracks = []
     genre_summaries = {}
+    track_genres = {}
+    track_genre_pairs = set()
+    track_genre_pair_rows = 0
 
     with Path(dataset_path).open(encoding="utf-8-sig", newline="") as dataset_file:
         for track in csv.DictReader(dataset_file):
             track_count += 1
             popularity = float(track["popularity"])
             popularity_total += popularity
-            artist = track["artists"].strip()
+            artist_credit = track["artists"].strip()
+            artists = tuple(
+                dict.fromkeys(
+                    artist.strip()
+                    for artist in artist_credit.split(";")
+                    if artist.strip()
+                )
+            )
             genre = track["track_genre"].strip()
-            if artist:
+            track_id = track["track_id"].strip()
+            for artist in artists:
                 artist_counts[artist] += 1
             if genre:
                 genre_counts[genre] += 1
@@ -38,11 +49,16 @@ def _load_dashboard_data(dataset_path, modified_at):
                 )
                 genre_summary["track_count"] += 1
                 genre_summary["popularity_total"] += popularity
-                if artist:
+                for artist in artists:
                     genre_summary["artist_counts"][artist] += 1
+            if track_id and genre:
+                track_genre_pair_rows += 1
+                track_genre_pairs.add((track_id, genre))
+                track_genres.setdefault(track_id, set()).add(genre)
+
             track_summary = {
                 "name": track["track_name"],
-                "artist": artist or "Unknown artist",
+                "artist": artist_credit or "Unknown artist",
                 "genre": genre or "Unknown genre",
                 "popularity": popularity,
             }
@@ -73,12 +89,17 @@ def _load_dashboard_data(dataset_path, modified_at):
             "metrics": [
                 {"label": "Tracks analyzed", "value": f"{track_count:,}", "detail": scope},
                 {
+                    "label": "Unique artists",
+                    "value": f"{len(artists):,}",
+                    "detail": "individual artist names",
+                },
+                {
                     "label": "Average popularity",
                     "value": f"{popularity_total / track_count:.1f}" if track_count else "0.0",
                     "detail": "out of 100",
                 },
-                {"label": "Top artist", "value": top_artist, "detail": f"{top_artist_count:,} tracks"},
-                {"label": "Top genre", "value": top_genre, "detail": f"{top_genre_count:,} tracks"},
+                {"label": "Top artist", "value": top_artist, "detail": f"{top_artist_count:,} track rows"},
+                {"label": "Top genre", "value": top_genre, "detail": f"{top_genre_count:,} track rows"},
             ],
             "top_artists": chart_items(artists),
             "top_genres": chart_items(genres),
@@ -100,10 +121,27 @@ def _load_dashboard_data(dataset_path, modified_at):
         for genre, summary in genre_summaries.items()
     }
 
+    genre_sizes = list(genre_counts.values())
+    genre_size_distribution = Counter(genre_sizes)
+    common_genre_size, genres_at_common_size = (
+        genre_size_distribution.most_common(1)[0] if genre_size_distribution else (0, 0)
+    )
+    data_quality = {
+        "genre_count": len(genre_counts),
+        "common_genre_size": common_genre_size,
+        "genres_at_common_size": genres_at_common_size,
+        "min_genre_size": min(genre_sizes, default=0),
+        "max_genre_size": max(genre_sizes, default=0),
+        "unique_track_ids": len(track_genres),
+        "cross_genre_track_ids": sum(len(genres) > 1 for genres in track_genres.values()),
+        "repeated_track_genre_rows": track_genre_pair_rows - len(track_genre_pairs),
+    }
+
     return {
         "overview": overview,
         "by_genre": by_genre,
         "genres": sorted(genre_counts),
+        "data_quality": data_quality,
     }
 
 
@@ -123,5 +161,6 @@ def home(request):
         "filter_error": filter_error,
         "genres": dashboard_data["genres"],
         "filtered_tracks": selected_data["top_tracks"],
+        "data_quality": dashboard_data["data_quality"],
     }
     return render(request, "dashboard/home.html", context)
